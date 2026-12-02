@@ -1,0 +1,31 @@
+name: Release integration
+
+# HACS offers the latest GitHub release instead of every commit on main once a
+# release exists. This publishes one whenever manifest.json carries a version
+# that has no tag yet, so bumping `version` there is how you ship an update.
+on:
+  push:
+    branches: [main]
+    paths:
+      - custom_components/deskclock/manifest.json
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create release if this version is new
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(python3 -c "import json; print(json.load(open('custom_components/deskclock/manifest.json'))['version'])")
+          tag="v$version"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "$tag already released"
+            exit 0
+          fi
+          gh release create "$tag" --target "$GITHUB_SHA" --title "$tag" --generate-notes
