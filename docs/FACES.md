@@ -60,7 +60,7 @@ Each face is one file, `src/ui/faces/face_<name>.cpp`, that defines a `FaceDef` 
 
 **Forecast:** a smaller time and a short date ("TUE · 11-10") on top, the wind line under it, weather in the centre, hourly rain or temperature bars below, and a compass ring (`K_CUSTOM`) with a needle from the wind-from bearing (`ui_set_wind()`; hidden when calm). The detail line carries the wind readout ("NW 12 MPH · FEELS 65°", `detailPrefix`, `detailOwn`). The bars sit raised, clear of the wind arrow, and show rain chance, or temperature with values when no hour reaches 30 %. There's no seconds ring, so its colon pulses each second (solid at night).
 
-**Daylight:** a 24-hour dial with the sunrise-to-sunset arc and a sun dot at "now" (from `ui_set_weather_extra()` sunrise / sunset).
+**Daylight:** a 24-hour dial with the sunrise-to-sunset arc and a sun dot at "now" (from `ui_set_weather_extra()` sunrise / sunset). A tick crosses the ring at sunset with the time just inside it (no AM/PM, to fit); the label shifts along the ring where needed (around 6 PM, and for very late sunsets) to stay clear of the time and the detail line.
 
 **Tide** (`face_tide.cpp`; data in [DATA.md](DATA.md#tides)): no seconds ring, so the chart is 216 px wide. A half-cosine runs between turns from −6 h to +12 h with fill columns; "now" is a ringed marker and a thin vertical line. Below the chart: height and trend, `LOW 3:58 PM · WATER 69°`, and the short station name (text before ` (` or `,`, uppercased).
 
