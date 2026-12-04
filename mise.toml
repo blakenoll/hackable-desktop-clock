@@ -26,5 +26,5 @@ description = "Check that the docs match the code (paths, functions, faces, web 
 run = "python3 docs/tools/check.py"
 
 [tasks.verify]
-description = "Run every check CI runs, plus the face renders (docs/tools/verify.sh)"
+description = "Run every check CI runs, plus rule checks and the face render comparison (docs/tools/verify.sh)"
 run = "sh docs/tools/verify.sh"
