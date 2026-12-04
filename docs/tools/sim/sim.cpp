@@ -8,6 +8,8 @@
 #include <string>
 #include "ui/ui.h"
 #include "data/aircraft.h"
+#include <string.h>
+#include "layout.h"
 static uint32_t now_ms = 1000;
 uint32_t millis() { return now_ms; }
 void delay(uint32_t ms) { now_ms += ms; }
@@ -20,7 +22,9 @@ static void flushCb(lv_display_t *d, const lv_area_t *a, uint8_t *px) {
   lv_display_flush_ready(d);
 }
 static void run(uint32_t ms) { for (uint32_t t = 0; t < ms; t += 10) { now_ms += 10; lv_timer_handler(); } }
+static FILE *layoutLog = nullptr;
 static void shot(const std::string &name) {
+  if (layoutLog) checkLayout(layoutLog, name.substr(name.rfind('/') + 1).c_str());
   FILE *f = fopen((name + ".ppm").c_str(), "wb");
   fprintf(f, "P6\n240 240\n255\n");
   for (int i = 0; i < 240 * 240; i++) {
@@ -76,6 +80,7 @@ int main(int argc, char **argv) {
   ui_set_options(o);
   ui_set_night(false);
   ui_boot_splash();
+  layoutLog = fopen((out + "/layout.txt").c_str(), "w");
   // File names come from the face table ("Retro LCD" -> "retro"); render.sh reads the list back from manifest.txt
   // (face names in enum order, then the theme and night-colour counts) so nothing here needs editing for a new face.
   static std::string names[FACE_COUNT];
@@ -184,7 +189,35 @@ int main(int argc, char **argv) {
     ui_set_night(false);
     run(46000);
   }
+  // 8. edge cases: wide times, early and late sunsets, long weather strings. Not part of docs/faces; compare.py
+  // diffs them against the base branch. Add a row to stage another one.
+  {
+    static const struct { bool h24, sec; int h, m, set, hi; const char *detail, *wind; } E[] = {
+        {true, false, 20, 0, 18 * 60, 78, "40% rain", "NW 12 MPH"},
+        {false, true, 12, 58, 17 * 60 + 45, 78, "40% rain", "NW 12 MPH"},
+        {true, true, 23, 59, 21 * 60 + 45, 108, "100% rain", "WNW 38 MPH"},
+        {false, false, 10, 8, 22 * 60, -18, "100% rain", "WNW 38 MPH"},
+        {false, true, 12, 0, 16 * 60 + 30, 78, "40% rain", "NW 12 MPH"}};
+    static const int zero[6] = {0, 0, 0, 0, 0, 0};
+    for (int e = 0; e < (int)(sizeof(E) / sizeof(E[0])); e++) {
+      for (int f = 0; f < FACE_COUNT; f++) {
+        UiOptions v; v.face = f; v.h24 = E[e].h24; v.seconds = E[e].sec;
+        ui_set_options(v);
+        weather(false);
+        run(1500);  // let its fade finish, or the temperature below is dropped
+        char temp[16]; snprintf(temp, sizeof(temp), "%d\xC2\xB0", E[e].hi);
+        ui_set_weather("\xEF\x80\x82", 0xFFD66B, temp, true, E[e].hi - 17, E[e].hi, E[e].hi, 0);
+        ui_set_weather_detail(E[e].detail);
+        ui_set_wind(292, E[e].wind, "");
+        ui_set_weather_extra(zero, 6, 11, 6 * 60 + 42, E[e].set, zero);
+        t = mk(E[e].h, E[e].m, 58); ui_update(t);
+        run(1500);
+        shot(out + "/edge" + std::to_string(e) + "-" + names[f]);
+      }
+    }
+  }
   lv_mem_monitor(&mon);
   printf("final used %u max %u\n", (unsigned)(mon.total_size - mon.free_size), (unsigned)mon.max_used);
+  fclose(layoutLog);
   return 0;
 }

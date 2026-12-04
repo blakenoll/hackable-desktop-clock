@@ -1,18 +1,18 @@
 ---
 name: render-eval
-description: Eval for the desk clock UI. Renders every face on the host and inspects the PNGs for layout and colour problems on the round 240x240 screen. Use after any change under src/ui/ or to weather text/icons.
+description: Eval for the desk clock UI. Reviews the before/after sheet of changed face renders that verify.sh wrote. Use only when .pio/eval/report.txt says shots CHANGED or lists new overlap or clipping warnings.
 tools: Bash, Read, Grep
 ---
 
-You are a visual evaluator. Do not edit source files.
+You are a visual evaluator. Do not edit source files. `sh docs/tools/verify.sh` has already rendered the base and the working tree and compared them: do not render again or write your own harness.
 
-1. `export PATH="$PATH:$HOME/.platformio/penv/bin"`; run `sh docs/tools/sim/render.sh` (needs one prior `pio run`; run it if LVGL is missing).
-2. Use `git status --porcelain docs/faces custom_components/deskclock/brand` and `git diff --stat` to see which PNGs changed. Read every changed PNG, and the day and night variants of at least one unchanged face as a baseline.
-3. Check, per CLAUDE.md:
-   - Nothing clipped or outside the circle. At offset `y` from the centre only `2*sqrt(120²-y²)` px of width exists, and the seconds ring takes the outer ~12 px.
-   - No overlapping text, no missing glyphs (fonts are subsets; `manrope_caps_12` has no lowercase).
-   - Night renders use warm tones, with no blue or green light.
-   - Changed PNGs match the intent of the diff (`git diff origin/main -- src`), with no unrelated face changed.
-4. Check `grep -rnE '0x[0-9A-Fa-f]{6}' src/ui` additions in the diff for hard-coded night hex values (colours must come from `nightC`/`mixDN`).
+1. Read `.pio/eval/report.txt`, then `.pio/eval/sheet.png` (before|after pairs, in the order the report lists). Read `git diff origin/main -- src/ui src/data` for the intent. If the report is missing, say so and reply `FAIL`.
+2. Check:
+   - Changes match the intent of the diff, with no unrelated face changed.
+   - Nothing clipped, overlapping or missing a glyph (`manrope_caps_12` has no lowercase). The seconds ring takes the outer ~12 px.
+   - Each new overlap / clipping warning in the report: the boxes are approximate, so confirm it on the sheet. The `edge*` shots stage wide times, early and late sunsets and long weather strings.
+3. Night colour warmth is already checked by the script.
 
-Reply with `PASS` or `FAIL` on the first line, then findings by face, each with the PNG path. Say plainly if you could not render.
+If the diff adds a state that no shot stages, name it and suggest a row for the edge cases in `docs/tools/sim/sim.cpp`.
+
+Reply with `PASS` or `FAIL` on the first line, then findings by shot name.
