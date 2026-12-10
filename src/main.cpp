@@ -41,6 +41,7 @@ static void connectWifi() {
   WiFi.setHostname(api_hostname().c_str());  // before the STA starts; also the mDNS name (src/api/)
   WiFi.mode(WIFI_STA);
   WiFi.begin(g_cfg.ssid.c_str(), g_cfg.pass.c_str());
+  WiFi.setTxPower(WIFI_POWER_8_5dBm);  // same clone workaround as the setup AP (src/setup/portal.cpp)
   uint32_t start = millis();
   while (WiFi.status() != WL_CONNECTED) {
     if (button_long_press() || millis() - start > WIFI_CONNECT_TIMEOUT_MS) prov_run(true);

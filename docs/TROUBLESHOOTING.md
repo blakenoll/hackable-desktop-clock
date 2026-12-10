@@ -36,7 +36,7 @@
 
 **The setup page didn't pop up.** Some phones don't auto-open captive portals. Browse to `http://192.168.4.1` manually. If your phone says "no internet" and offers to leave the network, choose to stay connected.
 
-**The clock shows its setup network name but no device can see it.** Some SuperMini clones don't broadcast reliably at full WiFi power, so the setup access point (`portal.cpp`) runs at 8.5 dBm. If it's still invisible right next to the clock, the board's antenna or RF circuit is likely faulty: try the same firmware on another board.
+**The clock shows its setup network name but no device can see it.** Some SuperMini clones don't broadcast reliably at full WiFi power, so the setup access point (`portal.cpp`) and the connection to your router (`main.cpp`) run at 8.5 dBm. If it's still invisible right next to the clock, the board's antenna or RF circuit is likely faulty: try the same firmware on another board.
 
 **I don't know the setup password.** It's random each time setup starts and is shown on the screen. It's also printed on the serial console at 115200 baud.
 
