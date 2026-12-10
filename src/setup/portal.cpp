@@ -61,6 +61,7 @@ static String scanOptions() {
   char apSsid[32];
   snprintf(apSsid, sizeof(apSsid), "%s-%s", SETUP_AP_PREFIX, api_device_suffix().c_str());
   WiFi.softAP(apSsid, apPass);
+  WiFi.setTxPower(WIFI_POWER_8_5dBm);  // some SuperMini clones brown out or detune at full power
   IPAddress ip = WiFi.softAPIP();
   Serial.printf("Setup AP \"%s\" password %s at %s\n", apSsid, apPass, ip.toString().c_str());
 
