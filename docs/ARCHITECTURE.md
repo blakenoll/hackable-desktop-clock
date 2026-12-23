@@ -30,7 +30,7 @@ site/                 the web flasher (GitHub Pages)
 1. `display_init()`, `ui_init()`, then `config_load()`. The options are applied (`ui_set_options()`) **before** the boot splash so the first frame already has the right face and theme. The last day/night state is restored from NVS (`night`) so power-up matches.
 2. `ui_boot_splash()`: a comet runs once around the ring (~1 s, blocking).
 3. No WiFi saved -> `prov_run()` (setup mode, never returns).
-4. `connectWifi()` with the animated WiFi glyph; after `WIFI_CONNECT_TIMEOUT_MS` or a long BOOT press -> setup mode.
+4. `connectWifi()` with the animated WiFi glyph, retrying every `WIFI_BOOT_RETRY_MS`; after `WIFI_CONNECT_TIMEOUT_MS` or a long BOOT press -> setup mode.
 5. `syncTime()` (NTP with the saved POSIX TZ) behind the "synchronizing" animation, then `weather_begin()` starts the weather task and `api_begin()` starts the settings API and mDNS ([API.md](API.md)).
 
 Every blocking wait calls `lv_timer_handler()` so the animations keep running.
@@ -41,7 +41,7 @@ Every blocking wait calls `lv_timer_handler()` so the animations keep running.
 
 - `ui_update(t)`: time, date, ring, plus the face's `onTime` hook
 - `updateNight()`: night by fixed hours when `nmode` is 1 (mode 0 follows `is_day` from the weather, mode 2 never)
-- `updateOffline()`: the slashed WiFi marker after `OFFLINE_MARKER_MS` offline, and a `WiFi.reconnect()` every `WIFI_RETRY_MS` until WiFi is back. **Why:** the Arduino core's own auto-reconnect gives up for some disconnect reasons. It never drops into setup mode; only boot does that.
+- `updateOffline()`: the slashed WiFi marker after `OFFLINE_MARKER_MS` offline, and `keepWifi()`, which calls `WiFi.reconnect()` every `WIFI_RETRY_MS` until WiFi is back (boot uses it too). **Why:** the Arduino core's own auto-reconnect gives up for some disconnect reasons. It never drops into setup mode; only boot does that.
 - `updateWeather()` / `updateTide()` / `updateRadar()`: copy each background task's snapshot into the UI when its `version` changed. Weather older than `WEATHER_STALE_MS` is dimmed.
 
 ## Setup mode (`src/setup/`)

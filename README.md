@@ -56,7 +56,7 @@ If the upload can't connect, see [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.
 
 ## First-time setup
 
-On first boot (or whenever the saved network can't be joined for 20 s) the clock starts its own WiFi access point, **clk-setup-XXXX**. The `XXXX` is the last four hex digits of that board's MAC address, so several clocks being set up at the same time each show a different name (and it stays the same for a given clock).
+On first boot (or whenever the saved network can't be joined for 45 s) the clock starts its own WiFi access point, **clk-setup-XXXX**. The `XXXX` is the last four hex digits of that board's MAC address, so several clocks being set up at the same time each show a different name (and it stays the same for a given clock).
 
 1. The screen shows the `clk-setup-XXXX` network name and a one-time password. Join that network from your phone.
 2. The setup page should pop up. If it doesn't, open `http://192.168.4.1`.
