@@ -44,6 +44,8 @@
 
 **It keeps going back to the setup screen.** It couldn't join the saved network within 20 seconds (`WIFI_CONNECT_TIMEOUT_MS` in `src/tuning.h`) (wrong password, out of range, 5 GHz-only network). Re-enter the details. If the screen is just left alone for 5 minutes, it reboots and retries the saved network.
 
+**A slashed WiFi icon shows on the clock.** WiFi dropped while it was running. The clock keeps the time and retries the saved network (`WIFI_RETRY_MS` in `src/tuning.h`) until it's back, so there's no need to restart it. If it never rejoins, check the router and signal; if the network name or password changed, re-open setup.
+
 **Re-open setup later.** Hold the **BOOT button for 3 seconds** while the clock is running.
 
 **The settings API says 401, or `deskclock-xxxx.local` doesn't resolve.** The key is at the bottom of the setup page (Home Assistant gets it by [pairing](API.md#pairing) instead). Some networks and older Android versions don't resolve `.local` names; use the clock's IP from your router or the serial log instead. See [API.md](API.md).

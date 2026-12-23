@@ -156,11 +156,21 @@ static void updateNight(const tm &t) {
 #endif
 }
 
+// Shows the offline marker and keeps retrying the saved WiFi. The Arduino core reconnects by itself after most
+// drops, but gives up for some disconnect reasons (e.g. AUTH_FAIL, ASSOC_LEAVE) or if its one attempt can't start.
 static void updateOffline() {
-  static uint32_t offSince = 0;
-  if (WiFi.status() == WL_CONNECTED) offSince = 0;
-  else if (!offSince) offSince = millis() | 1;
-  ui_set_offline(offSince && millis() - offSince > OFFLINE_MARKER_MS);
+  static bool wasOff = false;
+  static uint32_t offSince = 0, lastTry = 0;
+  uint32_t now = millis();
+  bool off = WiFi.status() != WL_CONNECTED;
+  if (off && !wasOff) offSince = lastTry = now;
+  wasOff = off;
+  ui_set_offline(off && now - offSince > OFFLINE_MARKER_MS);
+  if (off && now - lastTry > WIFI_RETRY_MS) {
+    lastTry = now;
+    Serial.println("WiFi: still offline, reconnecting");
+    WiFi.reconnect();  // returns at once; keeps the credentials and TX power set in connectWifi()
+  }
 }
 
 // Pushes new weather to the UI (only when the weather task published something new).

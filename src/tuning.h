@@ -9,6 +9,7 @@ static constexpr uint32_t WIFI_CONNECT_TIMEOUT_MS = 20UL * 1000;  // no WiFi aft
 static constexpr const char *NTP_SERVER_1 = "pool.ntp.org";
 static constexpr const char *NTP_SERVER_2 = "time.nist.gov";
 static constexpr uint32_t OFFLINE_MARKER_MS = 10UL * 1000;      // WiFi down this long -> slashed WiFi glyph (blips don't show)
+static constexpr uint32_t WIFI_RETRY_MS = 30UL * 1000;          // WiFi down after boot -> rejoin this often (leave time to scan + DHCP)
 static constexpr const char *DEFAULT_TZ = "PST8PDT,M3.2.0,M11.1.0";  // before one is saved (src/config.cpp)
 
 // ---- BOOT button (src/hw/button.cpp) ------------------------------------------------------------------
