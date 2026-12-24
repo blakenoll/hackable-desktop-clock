@@ -36,15 +36,30 @@ static UiOptions uiOptions(const ClockConfig &cfg) {
   return o;
 }
 
+static uint32_t g_wifiTry = 0;  // last time WiFi was up, or a join was started
+
+// Call repeatedly: rejoins the saved WiFi every retryMs while it is down. The Arduino core reconnects by itself after
+// most failures, but gives up for some reasons (e.g. AUTH_FAIL, ASSOC_LEAVE) or if its one attempt can't start.
+static void keepWifi(uint32_t retryMs) {
+  uint32_t now = millis();
+  if (WiFi.status() == WL_CONNECTED) g_wifiTry = now;
+  else if (now - g_wifiTry > retryMs) {
+    g_wifiTry = now;
+    Serial.println("WiFi: still offline, reconnecting");
+    WiFi.reconnect();  // returns at once; keeps the credentials and TX power set in connectWifi()
+  }
+}
+
 // Joins the saved WiFi. A long BOOT press, or failing for WIFI_CONNECT_TIMEOUT_MS, drops into setup mode.
 static void connectWifi() {
   WiFi.setHostname(api_hostname().c_str());  // before the STA starts; also the mDNS name (src/api/)
   WiFi.mode(WIFI_STA);
   WiFi.begin(g_cfg.ssid.c_str(), g_cfg.pass.c_str());
   WiFi.setTxPower(WIFI_POWER_8_5dBm);  // same clone workaround as the setup AP (src/setup/portal.cpp)
-  uint32_t start = millis();
+  uint32_t start = g_wifiTry = millis();
   while (WiFi.status() != WL_CONNECTED) {
     if (button_long_press() || millis() - start > WIFI_CONNECT_TIMEOUT_MS) prov_run(true);
+    keepWifi(WIFI_BOOT_RETRY_MS);
     lv_timer_handler();
     delay(50);
   }
@@ -55,6 +70,7 @@ static void syncTime() {
   tm t;
   while (!getLocalTime(&t, 100)) {
     if (button_long_press()) prov_run(true);
+    keepWifi(WIFI_RETRY_MS);
     lv_timer_handler();
   }
 }
@@ -156,11 +172,16 @@ static void updateNight(const tm &t) {
 #endif
 }
 
+// Shows the offline marker and keeps retrying the saved WiFi.
 static void updateOffline() {
+  static bool wasOff = false;
   static uint32_t offSince = 0;
-  if (WiFi.status() == WL_CONNECTED) offSince = 0;
-  else if (!offSince) offSince = millis() | 1;
-  ui_set_offline(offSince && millis() - offSince > OFFLINE_MARKER_MS);
+  uint32_t now = millis();
+  bool off = WiFi.status() != WL_CONNECTED;
+  if (off && !wasOff) offSince = now;
+  wasOff = off;
+  ui_set_offline(off && now - offSince > OFFLINE_MARKER_MS);
+  keepWifi(WIFI_RETRY_MS);
 }
 
 // Pushes new weather to the UI (only when the weather task published something new).
