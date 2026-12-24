@@ -1,2 +1,5 @@
 # Home Assistant test harness for custom_components/deskclock (pins a Home Assistant release).
 pytest-homeassistant-custom-component==0.13.375
+# Home Assistant doesn't cap this one, and newer releases break the harness. Use the version in that
+# Home Assistant release's package_constraints.txt, and update it together with the line above.
+habluetooth==7.1.2
